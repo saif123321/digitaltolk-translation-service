@@ -1,0 +1,56 @@
+# openapi.yaml
+openapi: 3.0.3
+info:
+  title: Translation Management Service API
+  version: 1.0.0
+servers:
+  - url: /api
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+security: [{ bearerAuth: [] }]
+paths:
+  /translations:
+    get:
+      summary: List/search translations
+      parameters:
+        - in: query; name: key; schema: { type: string }
+        - in: query; name: content; schema: { type: string }
+        - in: query; name: tag; schema: { type: string }
+        - in: query; name: locale; schema: { type: string }
+        - in: query; name: per_page; schema: { type: integer }
+      responses: { '200': { description: OK } }
+    post:
+      summary: Create or upsert a translation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required: [key, locale, content]
+              properties:
+                key: { type: string }
+                locale: { type: string }
+                tag: { type: string, nullable: true }
+                content: { type: string }
+      responses: { '200': { description: OK } }
+  /translations/{id}:
+    get: { summary: Show translation, responses: { '200': { description: OK } } }
+    put:
+      summary: Update translation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required: [content]
+              properties:
+                tag: { type: string, nullable: true }
+                content: { type: string }
+      responses: { '200': { description: OK } }
+  /translations/export:
+    get:
+      summary: JSON export grouped by locale -> { locale: { key: content } }
+      responses: { '200': { description: OK } }
